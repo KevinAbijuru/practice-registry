@@ -1,5 +1,5 @@
 export default {
-  "chainId": 31337,
-  "address": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
-  "deployBlock": 1
+  "chainId": 11155111,
+  "address": "0xAffF4bf46A0D45000E65D3db0ecAa50577adCBB8",
+  "deployBlock": 12392443
 };

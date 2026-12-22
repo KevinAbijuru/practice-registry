@@ -17,7 +17,8 @@ export default defineConfig({
       type: "http",
       chainType: "l1",
       url: configVariable("SEPOLIA_RPC_URL"),
-      accounts: [configVariable("SEPOLIA_PRIVATE_KEY")],
+      // The key is needed only by scripts/deploy.ts, not to verify a contract.
+      accounts: process.env.SEPOLIA_PRIVATE_KEY ? [configVariable("SEPOLIA_PRIVATE_KEY")] : "remote",
     },
   },
 });

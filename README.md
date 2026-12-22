@@ -42,11 +42,18 @@ If npm did not download the IPFS program, run `node node_modules/kubo/src/post-i
 
 ## Deploy to Sepolia
 
-1. Copy `.env.example` to `.env` and fill in the private key of a **test-only** wallet that holds a little test ETH.
-   Git ignores `.env`. Never commit it.
-2. `npx hardhat run scripts/deploy.ts --network sepolia`
-3. `npx hardhat verify blockscout --network sepolia <address>` (needs no account or API key)
-4. Commit the new `docs/config.js`, so that the web page uses the new address.
+Use a **test-only** wallet that holds a little test ETH from a faucet. There are two ways:
+
+- **With MetaMask (used for the live contract).** The private key never leaves the wallet.
+  1. `npx hardhat build`, then `node scripts/deploy-wallet.mjs`
+  2. Open http://localhost:5174, connect the wallet and confirm two transactions: the deployment and `addIssuer`.
+- **With a script.** Copy `.env.example` to `.env` and fill in the private key. Git ignores `.env`. Never commit it.
+  Then run `npx hardhat run scripts/deploy.ts --network sepolia`.
+
+Both ways write the new address to `docs/config.js`. Then:
+
+1. `npx hardhat verify blockscout --network sepolia <address>` (needs no account or API key)
+2. Commit `docs/config.js`, so that the web page uses the new address.
 
 ## The registry
 
