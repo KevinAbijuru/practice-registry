@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registry monitor</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; max-width: 60rem; margin: 0 auto; padding: 1rem; color: #1d1d1f; background: #fff; }
+  h1 { font-size: 1.3rem; margin: 0; } h2 { font-size: 1rem; margin: 1.2rem 0 .3rem; }
+  .totals { display: flex; gap: 2.5rem; margin: 1rem 0; } .totals b { display: block; font-size: 2rem; line-height: 1.1; }
+  #alerts:not(:empty) { background: #fde8e6; border: 1px solid #c0392b; color: #8e1b10; padding: .6rem .8rem; border-radius: .4rem; font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; } td, th { text-align: left; padding: .3rem .5rem .3rem 0; border-top: 1px solid #ddd; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<h1>Pharmacy Batch Registry monitor</h1>
+<div id="meta"></div>
+<div class="totals"><div><b id="issued">0</b>issued</div><div><b id="revoked">0</b>revoked</div><div><b id="failedTotal">0</b>failed transactions</div></div>
+<div id="alerts" role="alert"></div>
+<h2>Last 10 events</h2>
+<table><thead><tr><th>Time</th><th>Block</th><th>Event</th><th>Batch / account</th></tr></thead><tbody id="events"></tbody></table>
+<h2>Failed transactions</h2>
+<table><thead><tr><th>Time</th><th>Block</th><th>From</th><th>Transaction</th></tr></thead><tbody id="failed"></tbody></table>
+<script>
+const $ = (id) => document.getElementById(id);
+const time = (t) => new Date(t * 1000).toLocaleTimeString();
+const short = (s) => s.slice(0, 18) + "…";
+function rows(id, list, cells) {
+  $(id).replaceChildren(...list.map((x) => { const tr = document.createElement("tr"); for (const c of cells(x)) tr.insertCell().textContent = c; return tr; }));
+}
+async function refresh() {
+  const d = await (await fetch("/data")).json();
+  for (const k of ["issued", "revoked", "failedTotal"]) $(k).textContent = d[k];
+  $("meta").textContent = `Contract ${d.address} · scanned to block ${d.scannedTo}`;
+  $("alerts").textContent = d.alerts.map((a) => `Alert ${time(a.time)}: ${a.text}`).join(" · ");
+  rows("events", d.events, (e) => [time(e.time), e.block, e.name, short(e.subject)]);
+  rows("failed", d.failed, (f) => [time(f.time), f.block, short(f.from), short(f.tx)]);
+}
+refresh();
+setInterval(refresh, 2000);
+</script>
+</body>
+</html>

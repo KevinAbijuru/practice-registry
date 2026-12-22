@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.28;
 
+import {Ownable, Ownable2Step} from "@openzeppelin/contracts/access/Ownable2Step.sol";
+import {Pausable} from "@openzeppelin/contracts/utils/Pausable.sol";
+
 /// @title Practice registry: pharmacy batch authenticity
 /// @notice Approved manufacturers register medicine batches; anyone can verify one.
-contract PharmaBatchRegistry {
+contract PharmaBatchRegistry is Ownable2Step, Pausable {
     struct Batch {
         bytes32 docHash; // hash of the batch certificate, never the certificate itself
         string cid; // IPFS content identifier of the certificate
@@ -14,17 +17,14 @@ contract PharmaBatchRegistry {
         bool revoked;
     }
 
-    address public owner;
     mapping(address => bool) public isIssuer;
     mapping(bytes32 => Batch) private batches;
 
-    event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
     event IssuerAdded(address indexed issuer);
     event IssuerRemoved(address indexed issuer);
     event BatchIssued(bytes32 indexed id, address indexed issuer, bytes32 docHash, string cid, uint256 expiryDate);
     event BatchRevoked(bytes32 indexed id, address indexed by, string reason);
 
-    error NotOwner();
     error NotIssuer();
     error ZeroAddress();
     error AlreadyIssuer();
@@ -34,25 +34,22 @@ contract PharmaBatchRegistry {
     error BatchExists();
     error BatchNotFound();
     error AlreadyRevoked();
-
-    modifier onlyOwner() {
-        if (msg.sender != owner) revert NotOwner();
-        _;
-    }
+    error NotBatchIssuer();
 
     modifier onlyIssuer() {
         if (!isIssuer[msg.sender]) revert NotIssuer();
         _;
     }
 
-    constructor() {
-        owner = msg.sender;
-        emit OwnershipTransferred(address(0), msg.sender);
+    constructor() Ownable(msg.sender) {}
+
+    /// @notice Stops new batches during an incident; revoke and verify keep working.
+    function pause() external onlyOwner {
+        _pause();
     }
 
-    function transferOwnership(address newOwner) external onlyOwner {
-        owner = newOwner;
-        emit OwnershipTransferred(msg.sender, newOwner);
+    function unpause() external onlyOwner {
+        _unpause();
     }
 
     function addIssuer(address issuer) external onlyOwner {
@@ -74,7 +71,7 @@ contract PharmaBatchRegistry {
         string calldata cid,
         string calldata productCode,
         uint256 expiryDate
-    ) external onlyIssuer {
+    ) external onlyIssuer whenNotPaused {
         if (docHash == bytes32(0)) revert EmptyHash();
         if (expiryDate <= block.timestamp) revert InvalidExpiry();
         if (batches[id].issuedAt != 0) revert BatchExists();
@@ -82,18 +79,20 @@ contract PharmaBatchRegistry {
         emit BatchIssued(id, msg.sender, docHash, cid, expiryDate);
     }
 
-    function revoke(bytes32 id, string calldata reason) external onlyIssuer {
+    /// @notice Recall a batch: the active issuer that registered it, or the owner.
+    function revoke(bytes32 id, string calldata reason) external {
         Batch storage b = batches[id];
         if (b.issuedAt == 0) revert BatchNotFound();
+        if (msg.sender != owner() && (msg.sender != b.issuer || !isIssuer[msg.sender])) revert NotBatchIssuer();
         if (b.revoked) revert AlreadyRevoked();
         b.revoked = true;
         emit BatchRevoked(id, msg.sender, reason);
     }
 
-    /// @return true only if the batch exists, the hash matches and it is not revoked
+    /// @return true only if the batch exists, the hash matches, it is not revoked and not expired
     function verify(bytes32 id, bytes32 docHash) external view returns (bool) {
         Batch storage b = batches[id];
-        return b.issuedAt != 0 && b.docHash == docHash && !b.revoked;
+        return b.issuedAt != 0 && b.docHash == docHash && !b.revoked && block.timestamp < b.expiryDate;
     }
 
     function getBatch(bytes32 id) external view returns (Batch memory) {
