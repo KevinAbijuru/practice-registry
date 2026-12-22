@@ -93,6 +93,11 @@ describe("PharmaBatchRegistry", () => {
       await expect(reg.connect(maker).issue(ID, ethers.ZeroHash, CID, CODE, expiry)).to.be.revertedWithCustomError(reg, "EmptyHash");
     });
 
+    it("rejects an expiry date that does not fit in the packed field", async () => {
+      const { reg, maker } = await load(deploy);
+      await expect(reg.connect(maker).issue(ID, HASH, CID, CODE, 2n ** 40n)).to.be.revertedWithCustomError(reg, "InvalidExpiry");
+    });
+
     it("rejects an expiry date that is not in the future", async () => {
       const { reg, maker } = await load(deploy);
       const now = await networkHelpers.time.latest();

@@ -11,9 +11,10 @@ contract PharmaBatchRegistry is Ownable2Step, Pausable {
         bytes32 docHash; // hash of the batch certificate, never the certificate itself
         string cid; // IPFS content identifier of the certificate
         string productCode; // domain field
-        uint256 expiryDate; // domain field, unix seconds
-        uint256 issuedAt;
+        // The next four fields share one 32-byte slot (20 + 5 + 5 + 1 bytes).
         address issuer;
+        uint40 expiryDate; // domain field, unix seconds
+        uint40 issuedAt;
         bool revoked;
     }
 
@@ -73,9 +74,9 @@ contract PharmaBatchRegistry is Ownable2Step, Pausable {
         uint256 expiryDate
     ) external onlyIssuer whenNotPaused {
         if (docHash == bytes32(0)) revert EmptyHash();
-        if (expiryDate <= block.timestamp) revert InvalidExpiry();
+        if (expiryDate <= block.timestamp || expiryDate > type(uint40).max) revert InvalidExpiry();
         if (batches[id].issuedAt != 0) revert BatchExists();
-        batches[id] = Batch(docHash, cid, productCode, expiryDate, block.timestamp, msg.sender, false);
+        batches[id] = Batch(docHash, cid, productCode, msg.sender, uint40(expiryDate), uint40(block.timestamp), false);
         emit BatchIssued(id, msg.sender, docHash, cid, expiryDate);
     }
 
