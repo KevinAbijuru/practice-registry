@@ -1,0 +1,10 @@
+node_modules/
+.venv/
+artifacts/
+cache/
+coverage/
+types/
+.env
+.ipfs/
+monitor/events.json
+submissions/

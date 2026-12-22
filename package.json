@@ -1,0 +1,17 @@
+{
+  "name": "practice-registry",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "hardhat test",
+    "coverage": "hardhat test --coverage",
+    "gas": "hardhat test --gas-stats"
+  },
+  "type": "module",
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox-mocha-ethers": "^4.0.0",
+    "@openzeppelin/contracts": "^5.6.1",
+    "hardhat": "^3.25.0",
+    "solhint": "^6.2.5",
+    "typescript": "^7.1.2"
+  }
+}
