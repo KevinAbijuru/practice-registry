@@ -22,7 +22,7 @@ const REASONS = {
   BatchExists: "This batch ID is already registered.",
   EnforcedPause: "The registry is paused.",
 };
-const EXPLORER = config.chainId === 11155111 ? "https://sepolia.etherscan.io" : "";
+const EXPLORER = config.chainId === 11155111 ? "https://eth-sepolia.blockscout.com" : "";
 const $ = (s) => document.querySelector(s);
 let provider, registry;
 

@@ -27,6 +27,6 @@ writeFileSync(
   `export default ${JSON.stringify({ chainId: Number(chainId), address, deployBlock: receipt.blockNumber }, null, 2)};\n`,
 );
 if (chainId === 11155111n) {
-  console.log(`Explorer         : https://sepolia.etherscan.io/address/${address}`);
-  console.log(`Verify with      : npx hardhat verify --network sepolia ${address}`);
+  console.log(`Explorer         : https://eth-sepolia.blockscout.com/address/${address}`);
+  console.log(`Verify with      : npx hardhat verify blockscout --network sepolia ${address}`);
 }

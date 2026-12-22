@@ -11,7 +11,8 @@ Only the hash of the certificate is stored on-chain. The code was written with t
 | `contracts/PharmaBatchRegistry.sol` | The registry | 2.5, 3.5, 4.3 |
 | `contracts/ThreeContracts.sol` | Savings group, produce log, ticket sale | 2.3 |
 | `contracts/Tokens.sol` | ERC-20 voucher and non-transferable ERC-721 badge | 2.4 |
-| `scripts/` | Deployment, IPFS, tokens, gas and finality measurements | 2.4, 2.6, 2.8 |
+| `contracts/lab/` | Teaching contracts from the facilitator (local network only) | 2.1 |
+| `scripts/` | Deployment, Counter lab, IPFS, tokens, gas and finality measurements | 2.1, 2.4, 2.6, 2.8 |
 | `docs/` | The web page (dApp) | 2.7 |
 | `monitor/` | Event listener, dashboard and alert | 4.1 |
 
@@ -41,10 +42,10 @@ If npm did not download the IPFS program, run `node node_modules/kubo/src/post-i
 
 ## Deploy to Sepolia
 
-1. Copy `.env.example` to `.env` and fill in the RPC address, the private key of a **test-only** wallet and the
-   Etherscan key. Git ignores `.env`. Never commit it.
+1. Copy `.env.example` to `.env` and fill in the private key of a **test-only** wallet that holds a little test ETH.
+   Git ignores `.env`. Never commit it.
 2. `npx hardhat run scripts/deploy.ts --network sepolia`
-3. `npx hardhat verify --network sepolia <address>`
+3. `npx hardhat verify blockscout --network sepolia <address>` (needs no account or API key)
 4. Commit the new `docs/config.js`, so that the web page uses the new address.
 
 ## The registry
