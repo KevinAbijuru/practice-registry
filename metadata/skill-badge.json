@@ -1,0 +1,9 @@
+{
+  "name": "Skill Badge – Solidity Basics",
+  "description": "Awarded for writing, testing and deploying a first smart contract. The badge cannot be transferred.",
+  "attributes": [
+    { "trait_type": "Skill", "value": "Solidity" },
+    { "trait_type": "Level", "value": "Basic" },
+    { "trait_type": "Issuer", "value": "ITLBT801 practice lab" }
+  ]
+}
