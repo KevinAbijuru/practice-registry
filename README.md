@@ -42,6 +42,11 @@ If npm did not download the IPFS program, run `node node_modules/kubo/src/post-i
 
 ## Deploy to Sepolia
 
+| Live | |
+| --- | --- |
+| Contract (source verified) | [`0xAffF4bf46A0D45000E65D3db0ecAa50577adCBB8`](https://eth-sepolia.blockscout.com/address/0xAffF4bf46A0D45000E65D3db0ecAa50577adCBB8) |
+| Web page | https://kevinabijuru.github.io/practice-registry/ |
+
 Use a **test-only** wallet that holds a little test ETH from a faucet. There are two ways:
 
 - **With MetaMask (used for the live contract).** The private key never leaves the wallet.
